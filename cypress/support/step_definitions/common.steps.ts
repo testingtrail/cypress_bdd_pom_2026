@@ -1,10 +1,11 @@
 import { Given, Then } from '@badeball/cypress-cucumber-preprocessor';
-import { inventoryPage, loginPage } from '../../pages';
+import { inventoryPage } from '../../pages/InventoryPage';
+import { loginPage } from '../../pages/LoginPage';
 
 // Steps shared by more than one feature live here
 
 Given('I am logged in as {string}', (userKey: string) => {
-  cy.loginAs(userKey); // cached with cy.session, see support/commands.ts
+  loginPage.loginWithSession(userKey); // cached with cy.session, see pages/LoginPage.ts
   inventoryPage.visit();
 });
 

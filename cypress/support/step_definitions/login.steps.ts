@@ -1,5 +1,5 @@
 import { Given, When } from '@badeball/cypress-cucumber-preprocessor';
-import { loginPage } from '../../pages';
+import { loginPage } from '../../pages/LoginPage';
 import type { Users } from '../types';
 
 Given('I am on the login page', () => {
@@ -8,6 +8,8 @@ Given('I am on the login page', () => {
 
 // Credentials come from fixtures, so the feature file only names the user
 When('I log in as {string}', (userKey: string) => {
+  // here the fixture is loaded
+  // <Users> tells TypeScript the file's shape, which is defined in types.ts
   cy.fixture<Users>('users').then((users) => {
     loginPage.login(users[userKey].username, users[userKey].password);
   });

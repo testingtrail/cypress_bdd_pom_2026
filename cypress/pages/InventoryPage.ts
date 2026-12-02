@@ -16,3 +16,6 @@ export class InventoryPage extends BasePage {
     this.byTestId('shopping-cart-link').click();
   }
 }
+
+// One shared instance: tests import this, never `new InventoryPage()`
+export const inventoryPage = new InventoryPage();

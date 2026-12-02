@@ -1,5 +1,7 @@
 import { DataTable, Then, When } from '@badeball/cypress-cucumber-preprocessor';
-import { cartPage, checkoutPage, inventoryPage } from '../../pages';
+import { cartPage } from '../../pages/CartPage';
+import { checkoutPage } from '../../pages/CheckoutPage';
+import { inventoryPage } from '../../pages/InventoryPage';
 import type { CustomerInfo } from '../types';
 
 When('I add {string} to the cart', (productName: string) => {

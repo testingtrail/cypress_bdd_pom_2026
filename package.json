@@ -13,6 +13,7 @@
     "test:smoke": "cypress run --expose tags=@smoke",
     "test:regression": "cypress run --expose tags=@regression",
     "test:negative": "cypress run --expose tags=@negative",
+    "test:login-cy": "cypress run --spec cypress/e2e/login.cy.ts",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [

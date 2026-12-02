@@ -14,6 +14,7 @@ The application under test is [SauceDemo](https://www.saucedemo.com), a public d
 |---|---|---|
 | `login.feature` | Valid login, plus a Scenario Outline with 4 rejected logins (locked-out user, wrong password, empty username, empty password) | `@login @smoke @negative @regression` |
 | `checkout.feature` | Full purchase, cart badge count, checkout validation | `@checkout @smoke @negative @regression` |
+| `login.cy.ts` (plain Cypress, no Gherkin) | Valid login with extra checks (URL, title, 6 products, session cookie, empty cart), logout, locked-out user | none |
 
 ---
 
@@ -26,9 +27,8 @@ The application under test is [SauceDemo](https://www.saucedemo.com), a public d
 6. [Architecture: how it works](#6-architecture-how-it-works)
 7. [Writing Gherkin: conventions](#7-writing-gherkin-conventions)
 8. [Continuous Integration (GitHub Actions)](#8-continuous-integration-github-actions)
-9. [What changed: 2020 → 2026](#9-what-changed-2020--2026)
-10. [How this project maps to a QA Engineer III role](#10-how-this-project-maps-to-a-qa-engineer-iii-role)
-11. [Troubleshooting](#11-troubleshooting)
+9. [How this project maps to a QA Engineer role](#9-how-this-project-maps-to-a-qa-engineer-role)
+10. [Troubleshooting](#10-troubleshooting)
 
 ---
 
@@ -128,11 +128,12 @@ npm run typecheck
 | Command | What it does |
 |---|---|
 | `npm run cy:open` | Opens the interactive Cypress app (pick a browser, click a `.feature` to run it, time-travel debugging) |
-| `npm test` | Runs **all** features headless in Electron |
-| `npm run test:chrome` | Runs all features headless in Chrome |
+| `npm test` | Runs **all** specs (features + `.cy.ts`) headless in Electron |
+| `npm run test:chrome` | Runs all specs headless in Chrome |
 | `npm run test:smoke` | Runs only scenarios tagged `@smoke` |
 | `npm run test:regression` | Runs only `@regression` scenarios |
 | `npm run test:negative` | Runs only `@negative` scenarios |
+| `npm run test:login-cy` | Runs only the plain Cypress spec `cypress/e2e/login.cy.ts` |
 | `npm run typecheck` | TypeScript compile check (`tsc --noEmit`) |
 
 **Custom tag expressions** (Cucumber tag-expression syntax):
@@ -141,6 +142,7 @@ npx cypress run --expose tags="@checkout and not @negative"
 npx cypress run --expose tags="@smoke or @negative"
 ```
 > Since Cypress 15.10 the preprocessor reads tags from `--expose`; the older `--env tags=...` no longer filters.
+> Tag runs only include `.feature` files. Plain `.cy.ts` specs have no tags, so they are skipped.
 
 **One feature only:**
 ```bash
@@ -161,27 +163,25 @@ cypress_bdd_pom/
 │   └── workflows/
 │       └── e2e.yml                 # CI: typecheck + Cypress on every merge to main
 ├── cypress/
-│   ├── e2e/                        # SPECS = Gherkin feature files (business language)
-│   │   ├── login.feature
-│   │   └── checkout.feature
+│   ├── e2e/                        # SPECS
+│   │   ├── login.feature           #   Gherkin (business language)
+│   │   ├── checkout.feature        #   Gherkin
+│   │   └── login.cy.ts             #   plain Cypress describe/it, no Gherkin
 │   ├── pages/                      # PAGE OBJECTS (OOP)
 │   │   ├── BasePage.ts             #   abstract base class: visit(), byTestId(), title(), errorMessage()
-│   │   ├── LoginPage.ts            #   extends BasePage
+│   │   ├── LoginPage.ts            #   extends BasePage; login() + loginWithSession()
 │   │   ├── InventoryPage.ts        #   extends BasePage
 │   │   ├── CartPage.ts             #   extends BasePage
-│   │   ├── CheckoutPage.ts         #   extends BasePage
-│   │   └── index.ts                #   exports one shared instance of each page
+│   │   └── CheckoutPage.ts         #   extends BasePage
 │   ├── support/
 │   │   ├── step_definitions/       # STEP DEFINITIONS (glue between Gherkin and page objects)
 │   │   │   ├── common.steps.ts     #   steps reused by several features
 │   │   │   ├── login.steps.ts
 │   │   │   └── checkout.steps.ts
-│   │   ├── commands.ts             # custom command cy.loginAs() (cy.session) + its TS types
-│   │   ├── e2e.ts                  # loaded before every spec
 │   │   └── types.ts                # shared TS interfaces (User, CustomerInfo)
 │   └── fixtures/
 │       └── users.json              # test data (demo users)
-├── cypress.config.ts               # Cypress config (baseUrl, cucumber + esbuild, retries)
+├── cypress.config.ts               # Cypress config (baseUrl, spec patterns, cucumber + esbuild, retries)
 ├── tsconfig.json                   # TypeScript config (strict mode)
 ├── package.json                    # dependencies, npm scripts, cucumber preprocessor config
 ├── .nvmrc                          # Node version (22) for nvm and CI
@@ -226,27 +226,35 @@ Cypress                  drives the browser, retries until the element is ready
                 │ # typeIfPresent(id, value)  │
                 └──────────────┬──────────────┘
           ┌───────────────┬────┴─────────┬────────────────┐
-     LoginPage      InventoryPage     CartPage       CheckoutPage
-     + login()      + addProduct()    + items()      + fillCustomerInfo()
-                    + cartBadge()     + checkout()   + finish()
-                    + openCart()                     + confirmationHeader()
+   LoginPage            InventoryPage    CartPage       CheckoutPage
+   + login()            + addProduct()   + items()      + fillCustomerInfo()
+   + loginWithSession() + cartBadge()    + checkout()   + finish()
+                        + openCart()                    + confirmationHeader()
 ```
 
 OOP concepts in use:
 - **Abstraction**: `BasePage` is `abstract`, and every page must define its own `path`.
 - **Inheritance**: every page `extends BasePage` and reuses `visit()`, `byTestId()` and so on.
 - **Encapsulation**: selectors and helpers are `protected`/`private`. Steps only call intent-level methods like `login()`, never raw selectors.
-- **Single shared instance**: `pages/index.ts` exports one instance per page (`loginPage`, `cartPage`, ...).
+- **Single shared instance**: each page file exports its class *and* one ready-made instance (`export const loginPage = new LoginPage()`), so tests import the instance directly: `import { loginPage } from '../../pages/LoginPage'`.
+- **One layer, two test styles**: the Gherkin step definitions *and* the plain spec `login.cy.ts` use the same page objects.
 
 Design rules:
-1. Page objects **do actions and return elements**. **Steps do the assertions** (`.should(...)`).
+1. Page objects **do actions and return elements**. **Tests do the assertions** (`.should(...)`), in steps or in `it()` blocks.
 2. Selectors use dedicated `data-test` attributes, which survive CSS and text changes.
 3. No hard waits (`cy.wait(2000)`). Cypress retries queries and assertions automatically.
 
 ### 6.3 Session caching
-`cy.loginAs('standard_user')` (in `support/commands.ts`) logs in through the UI **once**, and `cy.session` caches the cookies and storage. Later scenarios restore the session in milliseconds instead of repeating the login. Login is still tested directly in `login.feature`.
+`loginPage.loginWithSession('standard_user')` (in `pages/LoginPage.ts`) logs in through the UI **once**, and `cy.session` caches the cookies and storage. Later scenarios restore the session in milliseconds instead of repeating the login. Login is still tested directly in `login.feature` and `login.cy.ts`.
 
-### 6.4 Test data
+This used to be a custom command (`cy.loginAs`). As a page-object method it needs no `support/commands.ts`, no `declare global` typing and no support file (`supportFile: false` in `cypress.config.ts`), so there is one less layer to learn.
+
+### 6.4 Plain Cypress spec (no Gherkin)
+`cypress/e2e/login.cy.ts` shows the same kind of test written with Mocha `describe`/`it`. Use Gherkin when business people read or write the scenarios. Use plain specs for technical checks, such as cookies or UI details, that don't need business language. Two things make it run alongside the features:
+- `specPattern` in `cypress.config.ts` lists both `cypress/e2e/**/*.feature` and `cypress/e2e/**/*.cy.ts`.
+- esbuild bundles `.ts` files natively, so no extra preprocessor is needed. Data comes from a static `import users from '../fixtures/users.json'`, which TypeScript types automatically and which needs no `cy.fixture().then()`.
+
+### 6.5 Test data
 Credentials live in `cypress/fixtures/users.json`, so features only reference a user *by name*. In a real project, secrets come from CI secrets or environment variables, never from committed files. These are SauceDemo's public demo credentials.
 
 ---
@@ -296,29 +304,7 @@ Typical flow: work on a branch → open a pull request → merge it into `main`,
 
 ---
 
-## 9. What changed: 2020 → 2026
-
-| Area | 2020 version | 2026 version |
-|---|---|---|
-| Cypress | 5.x | 16.x |
-| Language | JavaScript | TypeScript (strict mode) |
-| Config | `cypress.json` + `plugins/index.js` | single `cypress.config.ts` (`defineConfig`) |
-| Spec folder | `cypress/integration` | `cypress/e2e` |
-| Cucumber plugin | `cypress-cucumber-preprocessor` (deprecated) | `@badeball/cypress-cucumber-preprocessor` |
-| Bundler | browserify (default) | esbuild |
-| Page objects | static methods, CSS ids | classes with inheritance (`BasePage`), `data-test` selectors |
-| Steps | `And` imported from the plugin | only `Given/When/Then` |
-| Waits | `cy.wait(2000)` in features | none; uses Cypress built-in retry-ability |
-| Login reuse | UI login every test | `cy.session` cached across specs |
-| Data | hard-coded in features | fixtures + Scenario Outline / DataTables |
-| Test selection | `@focus` | tag expressions (`--expose tags=...`), `@smoke/@regression/@negative` |
-| Reporting | none | built-in Cucumber HTML report |
-| CI | none | GitHub Actions on every merge to `main` |
-| Target app | zero.webappsecurity.com (now offline) | saucedemo.com |
-
----
-
-## 10. How this project maps to a QA Engineer III role
+## 9. How this project maps to a QA Engineer role
 
 | Responsibility / qualification | Where it shows in this project |
 |---|---|
@@ -335,7 +321,7 @@ Typical flow: work on a branch → open a pull request → merge it into `main`,
 
 ---
 
-## 11. Troubleshooting
+## 10. Troubleshooting
 
 | Problem | Fix |
 |---|---|

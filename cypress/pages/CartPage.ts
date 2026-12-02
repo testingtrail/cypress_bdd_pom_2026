@@ -11,3 +11,6 @@ export class CartPage extends BasePage {
     this.byTestId('checkout').click();
   }
 }
+
+// One shared instance: tests import this, never `new CartPage()`
+export const cartPage = new CartPage();

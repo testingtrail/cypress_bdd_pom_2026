@@ -20,3 +20,6 @@ export class CheckoutPage extends BasePage {
     return this.byTestId('complete-header');
   }
 }
+
+// One shared instance: tests import this, never `new CheckoutPage()`
+export const checkoutPage = new CheckoutPage();

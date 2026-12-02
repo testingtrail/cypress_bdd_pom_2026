@@ -163,10 +163,10 @@ cy.contains('Something went wrong').should('be.visible');</code></pre>
   <summary><span class="num">7</span><span class="q">What does <code>cy.session()</code> do and why use it?</span><span class="tags"><span class="tag">Cypress</span></span></summary>
   <div class="answer">
     <p>It caches and restores cookies, <code>localStorage</code> and <code>sessionStorage</code> for a given ID. You log in through the UI (or API) once, and later tests restore the session in milliseconds. <code>validate</code> checks the session is still good, and <code>cacheAcrossSpecs</code> shares it between spec files.</p>
-<pre><code>// cypress/support/commands.ts in this project
+<pre><code>// cypress/pages/LoginPage.ts in this project (loginWithSession)
 cy.session(userKey, () =&gt; {
-  loginPage.visit();
-  loginPage.login(user.username, user.password);
+  this.visit();
+  this.login(user.username, user.password);
 }, {
   validate: () =&gt; { cy.getCookie('session-username').should('exist'); },
   cacheAcrossSpecs: true,
@@ -400,7 +400,7 @@ export class LoginPage extends BasePage {
 <details data-cat="ts">
   <summary><span class="num">24</span><span class="q">How do you add a custom command with full TypeScript support?</span><span class="tags"><span class="tag">TypeScript</span></span></summary>
   <div class="answer">
-<pre><code>// cypress/support/commands.ts
+<pre><code>// cypress/support/commands.ts (general example)
 Cypress.Commands.add('loginAs', (userKey: string) =&gt; { /* … */ });
 
 declare global {
@@ -412,6 +412,7 @@ declare global {
 }
 export {}; // makes this file a module so `declare global` is allowed</code></pre>
     <p>This uses <strong>declaration merging</strong>: our interface merges into Cypress's own <code>Chainable</code>, so <code>cy.loginAs()</code> gets autocomplete and type checking.</p>
+    <p class="tip">Design choice in this project: login is a page-object method (<code>loginPage.loginWithSession()</code>), not a custom command, so there is one less layer and no global typing. Custom commands are best for small, generic helpers used everywhere.</p>
   </div>
 </details>
 

@@ -6,8 +6,10 @@ import { createEsbuildPlugin } from '@badeball/cypress-cucumber-preprocessor/esb
 export default defineConfig({
   e2e: {
     baseUrl: 'https://www.saucedemo.com',
-    // Feature files are the specs: Cypress runs .feature files, not .ts files
-    specPattern: 'cypress/e2e/**/*.feature',
+    // Two kinds of specs: Gherkin .feature files and plain Cypress .cy.ts files
+    specPattern: ['cypress/e2e/**/*.feature', 'cypress/e2e/**/*.cy.ts'],
+    // No support file needed: shared code lives in page objects (cypress/pages)
+    supportFile: false,
     async setupNodeEvents(on, config) {
       // Registers Cucumber hooks (tag filtering, HTML report, etc.)
       await addCucumberPreprocessorPlugin(on, config);
