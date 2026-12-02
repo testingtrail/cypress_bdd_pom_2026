@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cypress, BDD and TypeScript: 30 Interview Questions</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --surface: #ffffff; --text: #1d1d1b; --muted: #5f5f5a; --border: #e2e2dc;
+    --accent: #1f6feb; --accent-soft: #e7f0ff; --tricky: #b3261e; --tricky-soft: #fdecea;
+    --code-bg: #f1f1ee; --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141414; --surface: #1d1d1d; --text: #ececec; --muted: #a3a3a3; --border: #2f2f2f;
+      --accent: #6ea8ff; --accent-soft: #1b2a44; --tricky: #ff8a80; --tricky-soft: #3a1f1d;
+      --code-bg: #262626;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 6px; line-height: 1.25; }
+  .lead { color: var(--muted); margin: 0 0 28px; }
+  .toolbar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row + .row { margin-top: 10px; }
+  input[type="search"] { flex: 1 1 260px; padding: 9px 12px; font: inherit; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--surface); color: var(--text); }
+  button { font: inherit; font-size: .9rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.tricky-toggle[aria-pressed="true"] { background: var(--tricky); border-color: var(--tricky); }
+  .count { color: var(--muted); font-size: .9rem; margin-left: auto; }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; }
+  summary { cursor: pointer; padding: 14px 16px; list-style: none; display: flex; gap: 12px; align-items: baseline; }
+  summary::-webkit-details-marker { display: none; }
+  summary .num { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 2ch; }
+  summary .q { font-weight: 600; flex: 1; }
+  .tags { display: flex; gap: 6px; flex-shrink: 0; }
+  .tag { font-size: .72rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .tag.tricky { background: var(--tricky-soft); color: var(--tricky); }
+  .answer { padding: 0 16px 16px 48px; }
+  .answer p { margin: 0 0 10px; }
+  .answer ul { margin: 0 0 10px; padding-left: 20px; }
+  .tip { border-left: 3px solid var(--accent); padding: 6px 12px; background: var(--accent-soft); border-radius: 0 6px 6px 0; font-size: .95rem; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; margin: 0 0 10px; }
+  pre code { background: none; padding: 0; font-size: .85rem; line-height: 1.5; }
+  .empty { display: none; color: var(--muted); text-align: center; padding: 30px; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 30px; }
+  @media (max-width: 600px) { .answer { padding-left: 16px; } summary { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cypress, BDD and TypeScript: 30 interview questions</h1>
+  <p class="lead">Common and tricky questions asked of QA engineers. Answers are short, interview-ready and refer to this project's files where useful. Questions tagged <span class="tag tricky">Tricky</span> are the ones that often catch candidates out.</p>
+
+  <div class="toolbar">
+    <div class="row">
+      <input type="search" id="search" placeholder="Search questions and answers…" aria-label="Search">
+      <button id="expand">Expand all</button>
+      <button id="collapse">Collapse all</button>
+    </div>
+    <div class="row" id="filters">
+      <button data-cat="all" aria-pressed="true">All</button>
+      <button data-cat="cypress" aria-pressed="false">Cypress</button>
+      <button data-cat="bdd" aria-pressed="false">BDD / Gherkin</button>
+      <button data-cat="ts" aria-pressed="false">TypeScript</button>
+      <button data-cat="strategy" aria-pressed="false">Strategy &amp; CI</button>
+      <button class="tricky-toggle" id="trickyOnly" aria-pressed="false">Tricky only</button>
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+
+  <div id="list">
+
+<!-- ===================== CYPRESS ===================== -->
+<details data-cat="cypress">
+  <summary><span class="num">1</span><span class="q">How is Cypress different from Selenium / WebDriver?</span><span class="tags"><span class="tag">Cypress</span></span></summary>
+  <div class="answer">
+    <p>Selenium drives the browser from <em>outside</em> through the WebDriver protocol. Cypress runs <em>inside</em> the browser, in the same run loop as the application, with a Node process next to it for file system, tasks and network proxying.</p>
+    <ul>
+      <li><strong>Pros:</strong> direct DOM access, automatic waiting and retries, time-travel debugging, network stubbing with <code>cy.intercept</code>, fast feedback.</li>
+      <li><strong>Trade-offs:</strong> JavaScript/TypeScript only, no multi-tab support, and cross-origin needs <code>cy.origin()</code>. Browser support is Chromium-family, Firefox and WebKit (experimental).</li>
+    </ul>
+    <p class="tip">Good answer: "I choose the tool by context. Cypress fits a JS/TS team testing a web app. Selenium or Playwright fit when I need multi-tab, multiple languages or broader browser coverage."</p>
+  </div>
+</details>
+
+<details data-cat="cypress" data-tricky>
+  <summary><span class="num">2</span><span class="q">Why does this code fail? <code>const text = cy.get('h1').invoke('text'); expect(text).to.equal('Products')</code></span><span class="tags"><span class="tag">Cypress</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>Cypress commands are <strong>enqueued and run later, asynchronously</strong>. <code>cy.get()</code> returns a <em>Chainable</em> (a handle to a future command), not the element or its text. When <code>expect</code> runs, nothing has executed yet.</p>
+<pre><code>// ✅ Retryable assertion (preferred)
+cy.get('h1').should('have.text', 'Products');
+
+// ✅ Need the value? Use .then()
+cy.get('h1').invoke('text').then((text) =&gt; {
+  expect(text.trim()).to.equal('Products');
+});
+
+// ✅ Or an alias
+cy.get('h1').invoke('text').as('title');
+cy.get('@title').should('equal', 'Products');</code></pre>
+  </div>
+</details>
+
+<details data-cat="cypress" data-tricky>
+  <summary><span class="num">3</span><span class="q">Can you use <code>async/await</code> with Cypress commands?</span><span class="tags"><span class="tag">Cypress</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p><strong>No.</strong> Chainables look like promises (they have <code>.then</code>) but they are not real promises. <code>await cy.get(...)</code> does not behave as expected and breaks the command queue and retry logic. Use <code>.then()</code> for values, and keep plain <code>async</code> code (e.g. Node work) in <code>cy.task()</code>.</p>
+    <p class="tip">Follow-up trap: "Then why does <code>.then()</code> exist?" It yields the subject of the previous command into a callback. It is a Cypress command, not <code>Promise.prototype.then</code>.</p>
+  </div>
+</details>
+
+<details data-cat="cypress" data-tricky>
+  <summary><span class="num">4</span><span class="q">What is retry-ability? What is the difference between <code>.should(cb)</code> and <code>.then(cb)</code>?</span><span class="tags"><span class="tag">Cypress</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p><strong>Queries</strong> (<code>get</code>, <code>find</code>, <code>contains</code>, <code>its</code>, <code>invoke</code>…) re-run together with their assertions until the assertion passes or <code>defaultCommandTimeout</code> runs out. <strong>Actions</strong> (<code>click</code>, <code>type</code>) are not retried. Instead they wait for the element to be <em>actionable</em> (visible, not disabled, not covered).</p>
+    <ul>
+      <li><code>.should(cb)</code>: the callback is <strong>retried</strong> until its assertions pass. It must not have side effects.</li>
+      <li><code>.then(cb)</code>: runs <strong>once</strong>, with no retry. Use it to grab a value or do work.</li>
+    </ul>
+<pre><code>cy.get('[data-test="inventory-item"]').should(($items) =&gt; {
+  expect($items).to.have.length(6); // retried until true
+});</code></pre>
+  </div>
+</details>
+
+<details data-cat="cypress" data-tricky>
+  <summary><span class="num">5</span><span class="q">Why is <code>cy.wait(5000)</code> a bad practice? When is <code>cy.wait</code> OK?</span><span class="tags"><span class="tag">Cypress</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>A fixed wait is either <strong>too long</strong> (a slow suite) or <strong>too short</strong> (a flaky suite). It doesn't wait for the thing you care about. Built-in retry-ability already waits for elements and assertions.</p>
+    <p><code>cy.wait</code> is fine with a <strong>network alias</strong>, because then it waits for a real event:</p>
+<pre><code>cy.intercept('GET', '/api/products').as('getProducts');
+cy.visit('/inventory.html');
+cy.wait('@getProducts').its('response.statusCode').should('eq', 200);</code></pre>
+    <p class="tip">The 2020 version of this project had <code>And I wait for 2000 miliseconds</code> in the feature file. It was removed in the 2026 refactor, which makes a good story to tell.</p>
+  </div>
+</details>
+
+<details data-cat="cypress">
+  <summary><span class="num">6</span><span class="q">What can you do with <code>cy.intercept()</code>?</span><span class="tags"><span class="tag">Cypress</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li><strong>Spy</strong>: observe requests and responses, then assert on payloads and status codes.</li>
+      <li><strong>Stub</strong>: return a fixture or a static body, to test UI states without backend dependencies (empty list, 500 error, slow response with <code>delay</code>).</li>
+      <li><strong>Modify</strong>: change the request or response in flight (<code>req.continue(res =&gt; …)</code>).</li>
+      <li><strong>Synchronize</strong>: <code>cy.wait('@alias')</code> instead of hard waits.</li>
+    </ul>
+<pre><code>cy.intercept('GET', '/api/cart', { statusCode: 500 }).as('cartError');
+cy.visit('/cart');
+cy.contains('Something went wrong').should('be.visible');</code></pre>
+    <p class="tip">Balance: stubbing makes tests fast and deterministic, but keep a few un-stubbed end-to-end journeys (like this project's <code>@smoke</code> purchase) to catch real integration bugs.</p>
+  </div>
+</details>
+
+<details data-cat="cypress">
+  <summary><span class="num">7</span><span class="q">What does <code>cy.session()</code> do and why use it?</span><span class="tags"><span class="tag">Cypress</span></span></summary>
+  <div class="answer">
+    <p>It caches and restores cookies, <code>localStorage</code> and <code>sessionStorage</code> for a given ID. You log in through the UI (or API) once, and later tests restore the session in milliseconds. <code>validate</code> checks the session is still good, and <code>cacheAcrossSpecs</code> shares it between spec files.</p>
+<pre><code>// cypress/support/commands.ts in this project
+cy.session(userKey, () =&gt; {
+  loginPage.visit();
+  loginPage.login(user.username, user.password);
+}, {
+  validate: () =&gt; { cy.getCookie('session-username').should('exist'); },
+  cacheAcrossSpecs: true,
+});</code></pre>
+    <p class="tip">Even faster: log in with <code>cy.request()</code> against the auth API. Keep one UI login test (this project's <code>login.feature</code>) so the login screen itself is still covered.</p>
+  </div>
+</details>
+
+<details data-cat="cypress" data-tricky>
+  <summary><span class="num">8</span><span class="q">What is test isolation, and why must tests not depend on each other?</span><span class="tags"><span class="tag">Cypress</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>Since Cypress 12, <code>testIsolation: true</code> is the default. Before each test Cypress clears cookies and storage and resets the page to <code>about:blank</code>. Each test must create its own state.</p>
+    <ul>
+      <li>If test B relies on test A, B fails whenever A fails, is skipped, runs alone (<code>.only</code>, tag filter) or runs in parallel on another machine.</li>
+      <li>Set up state in <code>Background</code>/<code>beforeEach</code>, via API, <code>cy.session</code> or <code>cy.task</code> (DB seeding). Never rely on "the previous scenario added an item".</li>
+    </ul>
+    <p class="tip">Trap: "Should I clean up in <code>afterEach</code>?" Prefer cleaning in <code>beforeEach</code>. An <code>afterEach</code> doesn't run if the browser crashes or you stop mid-run, so the next run starts dirty.</p>
+  </div>
+</details>
+
+<details data-cat="cypress" data-tricky>
+  <summary><span class="num">9</span><span class="q">How do you test a link that opens a new tab, or a page on another domain?</span><span class="tags"><span class="tag">Cypress</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>Cypress can't control a second tab. Options:</p>
+    <ul>
+      <li>Assert the link is correct: <code>should('have.attr', 'href', '…')</code> and <code>should('have.attr', 'target', '_blank')</code>. That is usually enough.</li>
+      <li>Remove <code>target</code> and click: <code>.invoke('removeAttr', 'target').click()</code>.</li>
+      <li>For <strong>another origin</strong> (e.g. an SSO provider), wrap those commands in <code>cy.origin('https://login.example.com', () =&gt; { … })</code>.</li>
+      <li>Or skip the third-party UI entirely and authenticate through the API.</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="cypress">
+  <summary><span class="num">10</span><span class="q">How do you prepare test data? Fixtures vs <code>cy.request</code> vs <code>cy.task</code></span><span class="tags"><span class="tag">Cypress</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li><strong>Fixtures</strong> (<code>cy.fixture</code>): static JSON, such as users and stub responses. This project uses <code>fixtures/users.json</code>.</li>
+      <li><strong><code>cy.request</code></strong>: create data through the app's API. It is fast and goes through business rules.</li>
+      <li><strong><code>cy.task</code></strong>: run Node code from <code>setupNodeEvents</code>, for example SQL to seed or clean a database, read files, or generate tokens.</li>
+    </ul>
+<pre><code>// cypress.config.ts
+on('task', {
+  resetOrders: () =&gt; db.query('DELETE FROM orders WHERE user_id = 42'),
+});
+// test
+cy.task('resetOrders');</code></pre>
+    <p class="tip">This connects directly to "solid knowledge of SQL". Mention you would verify data with SQL through <code>cy.task</code> when the UI alone can't prove it (a white-box check).</p>
+  </div>
+</details>
+
+<details data-cat="cypress">
+  <summary><span class="num">11</span><span class="q">A test fails only in CI. How do you debug it?</span><span class="tags"><span class="tag">Cypress</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li>Read the CI artifacts: <strong>screenshots on failure</strong>, the Cucumber HTML report and video if enabled. This project's workflow uploads them.</li>
+      <li>Reproduce CI conditions locally: same browser, <code>cypress run</code> (headless), same viewport, same Node version (<code>.nvmrc</code>), clean data.</li>
+      <li>Usual suspects: timing (slower machine), test order or shared state, environment data, time zone/locale, feature flags, third-party services.</li>
+      <li>Locally: <code>cy.pause()</code>, <code>.debug()</code>, time-travel snapshots in <code>cypress open</code>, DevTools console, and <code>DEBUG=cypress:*</code> for runner logs.</li>
+      <li>Fix the root cause. Retries only <em>mitigate</em>; track flaky tests and fix them.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- ===================== BDD ===================== -->
+<details data-cat="bdd">
+  <summary><span class="num">12</span><span class="q">What is BDD? Is it the same as using Cucumber?</span><span class="tags"><span class="tag">BDD</span></span></summary>
+  <div class="answer">
+    <p>BDD is a <strong>collaboration practice</strong>. Product, dev and QA (the "three amigos") agree on behaviour through concrete examples <em>before</em> building. It has three stages: <strong>Discovery</strong> (talk through examples), <strong>Formulation</strong> (write them as Gherkin) and <strong>Automation</strong> (run them).</p>
+    <p>Cucumber is just a tool for the automation stage. Writing Gherkin after the code is done, with no conversation, is "Cucumber-as-a-test-script", and you lose most of the value.</p>
+  </div>
+</details>
+
+<details data-cat="bdd">
+  <summary><span class="num">13</span><span class="q">Declarative vs imperative Gherkin: which is better and why?</span><span class="tags"><span class="tag">BDD</span></span></summary>
+  <div class="answer">
+<pre><code># ❌ Imperative: UI mechanics, brittle, hard to read
+When I type "standard_user" into the "username" field
+And I type "secret_sauce" into the "password" field
+And I click the "Login" button
+
+# ✅ Declarative: business behaviour
+When I log in as "standard_user"</code></pre>
+    <p>Declarative steps survive UI changes (only the page object changes), business people can read them, and they describe <em>what</em>, not <em>how</em>. The <em>how</em> belongs in step definitions and page objects.</p>
+  </div>
+</details>
+
+<details data-cat="bdd" data-tricky>
+  <summary><span class="num">14</span><span class="q">Scenario Outline vs DataTable: what's the difference?</span><span class="tags"><span class="tag">BDD</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li><strong>Scenario Outline + Examples</strong>: the <em>whole scenario</em> runs once per row. Each row is a separate test with its own pass/fail. Use it for the same behaviour with different inputs and outputs (this project's negative login cases).</li>
+      <li><strong>DataTable</strong>: passes structured data to <em>one step</em>, which runs once. Use it for a list or object as input (customer details, several products).</li>
+    </ul>
+<pre><code>When I add the following products to the cart:
+  | product               |
+  | Sauce Labs Backpack   |
+  | Sauce Labs Bike Light |
+Then the cart badge should show 2</code></pre>
+    <p class="tip">Trap: an Outline with 40 rows that tests the same rule is a smell. Cover the boundaries in E2E and push the combinatorics down to unit or API tests.</p>
+  </div>
+</details>
+
+<details data-cat="bdd" data-tricky>
+  <summary><span class="num">15</span><span class="q">How many times does a <code>Background</code> run? Background vs <code>Before</code> hook?</span><span class="tags"><span class="tag">BDD</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>Background runs <strong>before every scenario</strong> in the feature (and every Outline example), <em>not</em> once per feature.</p>
+    <ul>
+      <li><strong>Background</strong>: preconditions the business cares about and should see ("Given I am logged in as …"). Keep it to a few lines.</li>
+      <li><strong><code>Before</code> hook</strong> (in code): technical setup the reader doesn't need, such as clearing data, stubbing analytics or setting cookies.</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="bdd">
+  <summary><span class="num">16</span><span class="q">What are Cucumber Expressions? How do they compare to regular expressions?</span><span class="tags"><span class="tag">BDD</span></span></summary>
+  <div class="answer">
+    <p>Cucumber Expressions are a simpler, readable alternative to regex for matching steps:</p>
+    <ul>
+      <li>Parameter types: <code>{string}</code>, <code>{int}</code>, <code>{float}</code>, <code>{word}</code>, plus custom ones (<code>defineParameterType</code>).</li>
+      <li>Optional text: <code>item(s)</code> matches "1 item" and "2 items".</li>
+      <li>Alternatives: <code>log in/sign in</code>.</li>
+    </ul>
+<pre><code>Then('the cart should contain {int} item(s)', (count: number) =&gt; {
+  cartPage.items().should('have.length', count);
+});</code></pre>
+    <p>Regex is still supported for edge cases, but expressions are the modern default.</p>
+  </div>
+</details>
+
+<details data-cat="bdd" data-tricky>
+  <summary><span class="num">17</span><span class="q">Does the keyword matter when matching steps? Can a <code>Then</code> step definition match an <code>And</code> line?</span><span class="tags"><span class="tag">BDD</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p><strong>The keyword is ignored when matching.</strong> Cucumber matches on the step <em>text</em> only. <code>Given</code>, <code>When</code>, <code>Then</code>, <code>And</code> and <code>But</code> are for readability. So <code>Given('I am on the login page')</code> also matches <code>When I am on the login page</code>.</p>
+    <ul>
+      <li>Two definitions matching the same text cause an <strong>ambiguous step</strong> error.</li>
+      <li>That's why <code>@badeball/cypress-cucumber-preprocessor</code> only exports <code>Given/When/Then</code> and has no <code>And</code>. You still use <code>And</code> freely in <code>.feature</code> files.</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="bdd">
+  <summary><span class="num">18</span><span class="q">How do you use tags? How do you run a subset in this project?</span><span class="tags"><span class="tag">BDD</span></span></summary>
+  <div class="answer">
+    <p>Tags classify scenarios for selection and reporting: <code>@smoke</code>, <code>@regression</code>, <code>@negative</code>, feature areas (<code>@login</code>), or ticket IDs (<code>@JIRA-123</code>). A tag on a Feature applies to all its scenarios.</p>
+<pre><code>npm run test:smoke
+npx cypress run --expose tags="@checkout and not @negative"
+npx cypress run --expose tags="@smoke or @negative"</code></pre>
+    <p>With <code>filterSpecs</code> + <code>omitFiltered</code> in <code>package.json</code>, unrelated features and scenarios are skipped entirely. During development, <code>@only</code> and <code>@skip</code> work like <code>it.only</code>/<code>it.skip</code>.</p>
+    <p class="tip">2026 note: since Cypress 15.10 the preprocessor reads tags from <code>--expose</code>, not <code>--env</code>.</p>
+  </div>
+</details>
+
+<details data-cat="bdd">
+  <summary><span class="num">19</span><span class="q">You are reviewing a teammate's feature file. What do you look for?</span><span class="tags"><span class="tag">BDD</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li>Declarative business language, with no selectors, URLs, waits or "click".</li>
+      <li>One behaviour per scenario, and a title that states the outcome.</li>
+      <li>Given = context, When = one action, Then = an observable outcome. No <code>When</code> after <code>Then</code> chains testing three things.</li>
+      <li>Consistent wording that <strong>reuses existing steps</strong>, not near-duplicates ("I log in" / "I sign in" / "user logs in").</li>
+      <li>Meaningful examples: boundaries and negative cases, not 20 equivalent rows.</li>
+      <li>Correct tags, and a short Background.</li>
+      <li>Independence: the scenario runs alone and in any order.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- ===================== TYPESCRIPT ===================== -->
+<details data-cat="ts" data-tricky>
+  <summary><span class="num">20</span><span class="q"><code>interface</code> vs <code>type</code>: when do you use each?</span><span class="tags"><span class="tag">TypeScript</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li><strong><code>interface</code></strong>: object shapes. It can be <strong>extended</strong> and <strong>merged</strong> (declaration merging). That is exactly how custom Cypress commands are added to <code>Cypress.Chainable</code>.</li>
+      <li><strong><code>type</code></strong>: anything else too, such as unions (<code>'smoke' | 'regression'</code>), tuples, mapped and conditional types, or <code>Record&lt;string, User&gt;</code>. A type can't be merged.</li>
+    </ul>
+<pre><code>export interface User { username: string; password: string; }
+export type Users = Record&lt;string, User&gt;;</code></pre>
+    <p class="tip">A common convention: use <code>interface</code> for object shapes and <code>type</code> for unions and compositions. Consistency matters more than the choice.</p>
+  </div>
+</details>
+
+<details data-cat="ts" data-tricky>
+  <summary><span class="num">21</span><span class="q"><code>any</code> vs <code>unknown</code> vs <code>never</code></span><span class="tags"><span class="tag">TypeScript</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li><strong><code>any</code></strong> switches type checking off. Anything goes, and bugs slip through.</li>
+      <li><strong><code>unknown</code></strong>: "could be anything, so <em>prove</em> it before use". You must narrow it (<code>typeof</code>, <code>instanceof</code>, type guards) before accessing properties. Use it for API responses and <code>catch (e)</code>.</li>
+      <li><strong><code>never</code></strong>: a value that can't exist, such as a function that always throws, or exhaustive <code>switch</code> checks.</li>
+    </ul>
+<pre><code>function parse(body: unknown): User {
+  if (typeof body === 'object' &amp;&amp; body !== null &amp;&amp; 'username' in body) {
+    return body as User;
+  }
+  throw new Error('Unexpected response');
+}</code></pre>
+  </div>
+</details>
+
+<details data-cat="ts" data-tricky>
+  <summary><span class="num">22</span><span class="q">Your Cypress tests pass, but the code has TypeScript errors. How is that possible?</span><span class="tags"><span class="tag">TypeScript</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>Bundlers like <strong>esbuild</strong> (used here) and SWC <strong>strip types without type-checking</strong>, because that's what makes them fast. So code with type errors still runs.</p>
+    <p>That's why this project runs <code>npm run typecheck</code> (<code>tsc --noEmit</code>) as a separate CI step <em>before</em> the tests. A type error fails the pipeline in seconds.</p>
+  </div>
+</details>
+
+<details data-cat="ts">
+  <summary><span class="num">23</span><span class="q">Explain <code>abstract</code>, <code>protected</code>, <code>private</code> and <code>readonly</code> using your page objects</span><span class="tags"><span class="tag">TypeScript</span></span></summary>
+  <div class="answer">
+<pre><code>export abstract class BasePage {               // cannot be instantiated
+  protected abstract readonly path: string;    // every subclass MUST define it
+  visit(): void { cy.visit(this.path); }       // public: steps may call it
+  protected byTestId(id: string) {             // subclasses only, not steps
+    return cy.get(`[data-test="${id}"]`);
+  }
+}
+export class LoginPage extends BasePage {
+  protected readonly path = '/';
+  login(user: string, pass: string): void { /* … */ }
+}</code></pre>
+    <ul>
+      <li><code>abstract</code>: forces a contract onto subclasses.</li>
+      <li><code>protected</code>: hides selectors from step definitions, so steps can't reach into the DOM (encapsulation).</li>
+      <li><code>readonly</code>: the value can't be reassigned after construction.</li>
+    </ul>
+    <p class="tip">Bonus: TS <code>private</code> exists only at compile time. JavaScript's <code>#field</code> is truly private at runtime.</p>
+  </div>
+</details>
+
+<details data-cat="ts">
+  <summary><span class="num">24</span><span class="q">How do you add a custom command with full TypeScript support?</span><span class="tags"><span class="tag">TypeScript</span></span></summary>
+  <div class="answer">
+<pre><code>// cypress/support/commands.ts
+Cypress.Commands.add('loginAs', (userKey: string) =&gt; { /* … */ });
+
+declare global {
+  namespace Cypress {
+    interface Chainable {
+      loginAs(userKey: string): Chainable&lt;void&gt;;
+    }
+  }
+}
+export {}; // makes this file a module so `declare global` is allowed</code></pre>
+    <p>This uses <strong>declaration merging</strong>: our interface merges into Cypress's own <code>Chainable</code>, so <code>cy.loginAs()</code> gets autocomplete and type checking.</p>
+  </div>
+</details>
+
+<details data-cat="ts">
+  <summary><span class="num">25</span><span class="q">What are generics? Give a test-automation example. Which utility types do you use?</span><span class="tags"><span class="tag">TypeScript</span></span></summary>
+  <div class="answer">
+    <p>Generics let a function or type work with many types while staying type-safe: the type is a parameter.</p>
+<pre><code>cy.fixture&lt;Users&gt;('users').then((users) =&gt; {
+  users.standard_user.password; // typed, with autocomplete
+});
+
+function pickRandom&lt;T&gt;(items: T[]): T {
+  return items[Math.floor(Math.random() * items.length)];
+}</code></pre>
+    <p>Useful utility types: <code>Partial&lt;T&gt;</code> (overrides for test-data builders), <code>Pick</code>/<code>Omit</code>, <code>Record&lt;K, V&gt;</code>, <code>Readonly&lt;T&gt;</code>, <code>ReturnType&lt;F&gt;</code>.</p>
+<pre><code>const buildCustomer = (o: Partial&lt;CustomerInfo&gt; = {}): CustomerInfo =&gt;
+  ({ firstName: 'Ada', lastName: 'Lovelace', postalCode: '12345', ...o });</code></pre>
+  </div>
+</details>
+
+<!-- ===================== STRATEGY & CI ===================== -->
+<details data-cat="strategy">
+  <summary><span class="num">26</span><span class="q">Explain the testing pyramid. What should <em>not</em> be tested with E2E?</span><span class="tags"><span class="tag">Strategy</span></span></summary>
+  <div class="answer">
+    <p>Many fast, cheap <strong>unit</strong> tests at the base. Fewer <strong>integration/API/component</strong> tests in the middle. A small number of slow, expensive <strong>E2E/UI</strong> tests at the top. (The "testing trophy" variant puts more weight on integration.)</p>
+    <ul>
+      <li>E2E is for <strong>critical user journeys</strong>: login, purchase, sign-up. That's this project's <code>@smoke</code>.</li>
+      <li>Push down to lower levels: every validation-rule combination, calculations, API contract details, edge cases of a single component, and anything you can verify without a browser.</li>
+      <li>An inverted pyramid ("ice-cream cone") gives a slow, flaky, expensive suite.</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="strategy" data-tricky>
+  <summary><span class="num">27</span><span class="q">Is the Page Object Model still a best practice in Cypress? What about "App Actions"?</span><span class="tags"><span class="tag">Strategy</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>There's a real debate. The Cypress team has argued for <strong>App Actions</strong>: call the app's own functions or API to set up state, instead of clicking through page objects. A balanced answer:</p>
+    <ul>
+      <li>Use <strong>POM</strong> for the UI under test. It gives a single place for selectors and readable intent-level methods, and pairs naturally with Gherkin steps.</li>
+      <li>Use <strong>shortcuts</strong> (<code>cy.request</code>, <code>cy.session</code>, <code>cy.task</code>) for state that is a precondition rather than the thing under test. This project uses <code>cy.session</code> for login in the checkout feature.</li>
+      <li>Keep page objects <strong>thin</strong>: no assertions buried inside, no deep inheritance trees, no "god" pages.</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="strategy">
+  <summary><span class="num">28</span><span class="q">How do you handle flaky tests across a team?</span><span class="tags"><span class="tag">Strategy</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li><strong>Detect:</strong> CI retries (<code>retries.runMode: 2</code> here) let a pass-on-retry show up as "flaky" rather than green. Track that rate in reports or Cypress Cloud.</li>
+      <li><strong>Triage:</strong> quarantine (tag <code>@flaky</code>, excluded from the gate) with a ticket and an owner, never silently deleted.</li>
+      <li><strong>Fix the root cause:</strong> hard waits, shared state, test order, unstable selectors (use <code>data-test</code>), uncontrolled network (use <code>cy.intercept</code>), and environment data.</li>
+      <li><strong>Prevent:</strong> review checklists, <code>data-test</code> attributes agreed with developers, and "burn-in" runs of new tests (run them 10× before merging).</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="strategy">
+  <summary><span class="num">29</span><span class="q">How would you run Cypress in CI (GitHub Actions, Jenkins, Azure DevOps)?</span><span class="tags"><span class="tag">Strategy</span></span></summary>
+  <div class="answer">
+    <p>The steps are the same on any CI server. This project's <code>.github/workflows/e2e.yml</code> runs on every merge to <code>main</code> and does:</p>
+    <ol>
+      <li>Checkout, then set up Node from <code>.nvmrc</code>, with the npm and Cypress binary cache.</li>
+      <li><code>npm ci</code> for a reproducible install from the lockfile.</li>
+      <li><code>npm run typecheck</code> to fail fast.</li>
+      <li><code>cypress run</code> in a fixed browser, with retries in run mode.</li>
+      <li>Publish artifacts (HTML report, screenshots) and make the job a <strong>required status check</strong> on PRs.</li>
+    </ol>
+    <p>To scale: parallelize by splitting specs across machines (Cypress Cloud <code>--parallel</code> or a matrix), run <code>@smoke</code> on every PR and full <code>@regression</code> nightly or before release. In Jenkins it's a <code>Jenkinsfile</code> with the same stages; in Azure DevOps it's <code>azure-pipelines.yml</code>, often in the official <code>cypress/included</code> Docker image.</p>
+  </div>
+</details>
+
+<details data-cat="strategy">
+  <summary><span class="num">30</span><span class="q">How do you cover security and performance when your automation is Cypress?</span><span class="tags"><span class="tag">Strategy</span></span></summary>
+  <div class="answer">
+    <p>Cypress is a functional tool, so the strategy uses the right tool per concern:</p>
+    <ul>
+      <li><strong>Security in Cypress:</strong> negative auth cases (locked accounts and bad credentials, as in this project), authorization checks (user A can't open user B's order URL), session expiry and logout, input validation and XSS payloads in forms, and no sensitive data in <code>localStorage</code>. API-level checks with <code>cy.request</code> (expect 401/403).</li>
+      <li><strong>Dedicated tools:</strong> OWASP ZAP or Burp for scanning, dependency scanning (<code>npm audit</code>, Dependabot) and SAST in CI.</li>
+      <li><strong>Performance:</strong> Cypress isn't a load tool. Use k6, JMeter or Gatling for load and stress tests, and Lighthouse CI for front-end metrics. Cypress can still catch regressions such as "the search API responds in under 1 s" via <code>cy.intercept</code> timings.</li>
+      <li>Shift left: review designs for security patterns and agree on performance budgets early.</li>
+    </ul>
+  </div>
+</details>
+
+  </div>
+  <p class="empty" id="empty">No questions match your filters.</p>
+  <footer>Part of the <code>cypress_bdd_pom</code> project · Cypress 16 · @badeball/cypress-cucumber-preprocessor · TypeScript 5.9</footer>
+</main>
+
+<script>
+  (function () {
+    var items = Array.prototype.slice.call(document.querySelectorAll('#list details'));
+    var search = document.getElementById('search');
+    var filterButtons = document.querySelectorAll('#filters button[data-cat]');
+    var trickyBtn = document.getElementById('trickyOnly');
+    var countEl = document.getElementById('count');
+    var emptyEl = document.getElementById('empty');
+    var category = 'all';
+    var trickyOnly = false;
+
+    function apply() {
+      var term = search.value.trim().toLowerCase();
+      var shown = 0;
+      items.forEach(function (el) {
+        var matchCat = category === 'all' || el.dataset.cat === category;
+        var matchTricky = !trickyOnly || el.hasAttribute('data-tricky');
+        var matchText = !term || el.textContent.toLowerCase().indexOf(term) !== -1;
+        var visible = matchCat && matchTricky && matchText;
+        el.hidden = !visible;
+        if (visible) shown++;
+      });
+      countEl.textContent = shown + ' of ' + items.length + ' questions';
+      emptyEl.style.display = shown ? 'none' : 'block';
+    }
+
+    filterButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        category = btn.dataset.cat;
+        filterButtons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        apply();
+      });
+    });
+    trickyBtn.addEventListener('click', function () {
+      trickyOnly = !trickyOnly;
+      trickyBtn.setAttribute('aria-pressed', String(trickyOnly));
+      apply();
+    });
+    search.addEventListener('input', apply);
+    document.getElementById('expand').addEventListener('click', function () {
+      items.forEach(function (el) { if (!el.hidden) el.open = true; });
+    });
+    document.getElementById('collapse').addEventListener('click', function () {
+      items.forEach(function (el) { el.open = false; });
+    });
+    apply();
+  })();
+</script>
+</body>
+</html>

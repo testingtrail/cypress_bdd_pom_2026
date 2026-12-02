@@ -1,0 +1,45 @@
+{
+  "name": "cypress-bdd-pom",
+  "version": "2.0.0",
+  "description": "Cypress + Cucumber (BDD) + TypeScript + Page Object Model demo project against SauceDemo",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "cy:open": "cypress open --e2e",
+    "test": "cypress run",
+    "test:chrome": "cypress run --browser chrome",
+    "test:smoke": "cypress run --expose tags=@smoke",
+    "test:regression": "cypress run --expose tags=@regression",
+    "test:negative": "cypress run --expose tags=@negative",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "cypress",
+    "cucumber",
+    "bdd",
+    "typescript",
+    "page-object-model"
+  ],
+  "license": "ISC",
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^28.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
+    "@types/node": "^22.0.0",
+    "cypress": "^16.5.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  },
+  "cypress-cucumber-preprocessor": {
+    "stepDefinitions": [
+      "cypress/support/step_definitions/**/*.ts"
+    ],
+    "filterSpecs": true,
+    "omitFiltered": true,
+    "html": {
+      "enabled": true,
+      "output": "reports/cucumber-report.html"
+    }
+  }
+}
