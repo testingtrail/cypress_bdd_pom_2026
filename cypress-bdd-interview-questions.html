@@ -400,19 +400,22 @@ export class LoginPage extends BasePage {
 <details data-cat="ts">
   <summary><span class="num">24</span><span class="q">How do you add a custom command with full TypeScript support?</span><span class="tags"><span class="tag">TypeScript</span></span></summary>
   <div class="answer">
-<pre><code>// cypress/support/commands.ts (general example)
-Cypress.Commands.add('loginAs', (userKey: string) =&gt; { /* … */ });
+    <p>Two steps: <strong>1)</strong> create the command, <strong>2)</strong> tell TypeScript it exists.</p>
+<pre><code>// 1) Create it (in the support file)
+Cypress.Commands.add('getByTestId', (id: string) =&gt; {
+  return cy.get(`[data-test="${id}"]`);
+});
 
+// 2) Tell TypeScript about it, so cy.getByTestId() has autocomplete
 declare global {
   namespace Cypress {
     interface Chainable {
-      loginAs(userKey: string): Chainable&lt;void&gt;;
+      getByTestId(id: string): Chainable;
     }
   }
-}
-export {}; // makes this file a module so `declare global` is allowed</code></pre>
-    <p>This uses <strong>declaration merging</strong>: our interface merges into Cypress's own <code>Chainable</code>, so <code>cy.loginAs()</code> gets autocomplete and type checking.</p>
-    <p class="tip">Design choice in this project: login is a page-object method (<code>loginPage.loginWithSession()</code>), not a custom command, so there is one less layer and no global typing. Custom commands are best for small, generic helpers used everywhere.</p>
+}</code></pre>
+    <p>Without step 2 the test still runs, but TypeScript reports <em>"Property 'getByTestId' does not exist on cy"</em>. Step 2 works because an <code>interface</code> can be reopened: we add our method to Cypress's own <code>Chainable</code> interface.</p>
+    <p class="tip">Not used in this project on purpose: shared actions live in page objects (e.g. <code>loginPage.loginWithSession()</code>), so there's no support file and no global types. Custom commands are best for small helpers used everywhere.</p>
   </div>
 </details>
 
